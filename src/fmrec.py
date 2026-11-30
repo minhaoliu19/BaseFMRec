@@ -28,8 +28,11 @@ class LayerNorm(nn.Module):
         self.weight = nn.Parameter(torch.ones(hidden_size))
         self.bias = nn.Parameter(torch.zeros(hidden_size))
         self.variance_epsilon = eps
+        self.impl = "manual"
 
     def forward(self, x):
+        if self.impl == 'native':
+            return F.layer_norm(x,(x.size(-1),),self.weight,self.bias,self.variance_epsilon)
         u = x.mean(-1, keepdim=True)
         s = (x - u).pow(2).mean(-1, keepdim=True)
         x = (x - u) / torch.sqrt(s + self.variance_epsilon)
@@ -369,10 +372,10 @@ class FMRec(nn.Module):
         return 1 - t
 
     def a_t_derivative(self, t):
-        return -torch.ones_like(t)
+        return torch.ones_like(t)
 
     def b_t_derivative(self, t):
-        return torch.ones_like(t)
+        return -torch.ones_like(t)
     
     @property
     def T(self):

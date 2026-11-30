@@ -36,6 +36,7 @@ class CPUAdam(torch.optim.Adam):
         for live,cpu in zip(self.live_parameters,self.cpu_parameters):
             if not torch.isfinite(cpu).all():
                 raise FloatingPointError('Non-finite CPU Adam weight')
+        for live,cpu in zip(self.live_parameters,self.cpu_parameters):
             live.copy_(cpu.to(live.device))
         return result
 

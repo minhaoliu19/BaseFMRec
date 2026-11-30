@@ -1,5 +1,6 @@
 # 本地解释器、IDE 和缓存不属于源代码。
 /.venv/
+/.venv-server/
 /.python310/
 /.idea/
 /.vscode/

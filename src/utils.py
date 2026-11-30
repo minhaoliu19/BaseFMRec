@@ -29,7 +29,7 @@ class TrainDataset(data_utils.Dataset):
         # 完整历史必须排除本次标签；只截断 tokens，不能截断长期兴趣记忆。
         history = seq[:-1]
         tokens = history
-        tokens = tokens[-self.max_len:]
+        tokens = list(tokens[-self.max_len:])
         mask_len = self.max_len - len(tokens)
         tokens = [0] * mask_len + tokens
         result = torch.LongTensor(tokens), torch.LongTensor(labels)
@@ -80,7 +80,7 @@ class ValDataset(data_utils.Dataset):
         seq = self.u2seq[user]
         history = seq
         answer = self.u2answer[user]
-        seq = seq[-self.max_len:]
+        seq = list(seq[-self.max_len:])
         padding_len = self.max_len - len(seq)
         seq = [0] * padding_len + seq
         result = torch.LongTensor(seq), torch.LongTensor(answer)
@@ -117,12 +117,12 @@ class TestDataset(data_utils.Dataset):
 
     def __getitem__(self, index):
         user = self.users[index]
-        seq = self.u2seq[user] + self.u2seq_add[user]
+        seq = list(self.u2seq[user]) + list(self.u2seq_add[user])
         # 测试时验证交互已经可见；测试答案仍不允许进入历史。
         history = seq
         # seq = self.u2seq[user]
         answer = self.u2answer[user]
-        seq = seq[-self.max_len:]
+        seq = list(seq[-self.max_len:])
         padding_len = self.max_len - len(seq)
         seq = [0] * padding_len + seq
         result = torch.LongTensor(seq), torch.LongTensor(answer)
@@ -144,33 +144,3 @@ class Data_Test():
                                           collate_fn=lifecycle_collate if self.lifecycle else None)
         return dataloader
 
-
-class CHLSDataset(data_utils.Dataset):
-    def __init__(self, data, max_len):
-        self.data = data
-        self.max_len = max_len
-
-    def __len__(self):
-        return len(self.data)
-
-    def __getitem__(self, index):
-
-        data_temp = self.data[index]
-        seq = data_temp[:-1]
-        answer = [data_temp[-1]]
-        seq = seq[-self.max_len:]
-        padding_len = self.max_len - len(seq)
-        seq = [0] * padding_len + seq
-        return torch.LongTensor(seq), torch.LongTensor(answer)
-
-
-class Data_CHLS():
-    def __init__(self, data, args):
-        self.batch_size = args.batch_size
-        self.max_len = args.max_len
-        self.data = data
-
-    def get_pytorch_dataloaders(self):
-        dataset = CHLSDataset(self.data, self.max_len)
-        dataloader = data_utils.DataLoader(dataset, batch_size=self.batch_size, shuffle=False, pin_memory=True)
-        return dataloader
