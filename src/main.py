@@ -21,7 +21,10 @@ os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--dataset', default='amazon_beauty', help='Dataset name: amazon_beauty, steam, ml-100k, yelp')
+# parser.add_argument('--dataset', default='amazon_beauty', help='Dataset name: amazon_beauty, steam, ml-100k, yelp')
+# parser.add_argument('--dataset', default='steam', help='Dataset name: amazon_beauty, steam, ml-100k, yelp')
+# parser.add_argument('--dataset', default='ml-100k', help='Dataset name: amazon_beauty, steam, ml-100k, yelp')
+parser.add_argument('--dataset', default='yelp', help='Dataset name: amazon_beauty, steam, ml-100k, yelp')
 parser.add_argument('--log_file', default='log/', help='log dir path')
 parser.add_argument('--random_seed', type=int, default=1997, help='Random seed')  
 parser.add_argument('--max_len', type=int, default=50, help='The max length of sequence')
