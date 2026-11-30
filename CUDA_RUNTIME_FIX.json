@@ -1,0 +1,101 @@
+{
+  "classification": "CUDA execution failure on this host; exact lower-level cause unproven",
+  "interpreter": "D:\\CodexWorkSpace\\BaseFMRec\\BaseFMRecCode\\.venv-server\\Scripts\\python.exe",
+  "torch": "2.5.1+cu124",
+  "torchvision": "0.20.1+cu124",
+  "gpu": "GTX 1650",
+  "driver": "621.40",
+  "launch_arguments_were_correct": true,
+  "dataset_audit_passed": true,
+  "failures": [
+    "Original torch2.1 CUDA nonfinite gradients",
+    "CPU Adam with CUDA forward/backward still failed",
+    "Default torch2.5 CUDA illegal instruction",
+    "Synchronous execution and disabling addmm Lt alone did not reliably fix it"
+  ],
+  "driver_evidence": {
+    "file": "D:\\CodexWorkSpace\\实验论文\\cuda_driver_events_20261130.xml",
+    "event_ids": [
+      13,
+      153
+    ],
+    "message": "Illegal Instruction Encoding"
+  },
+  "driver_interpretation": "Does not prove physical GPU damage or a specific driver bug; https://docs.nvidia.com/deploy/xid-errors/620/analyzing-xid-catalog.html",
+  "validated_settings": {
+    "CUDA_LAUNCH_BLOCKING": "1",
+    "DISABLE_ADDMM_CUDA_LT": "1",
+    "CUDA_CACHE_DISABLE": "1",
+    "CUDA_MODULE_LOADING": "EAGER"
+  },
+  "full_epoch_checks": [
+    {
+      "epoch": 1,
+      "loss": 6.02188233035883,
+      "validation": {
+        "HR@5": 0.9544008483563097,
+        "HR@10": 1.378579003181336,
+        "HR@20": 3.4994697773064685,
+        "NDCG@5": 0.45973614891763864,
+        "NDCG@10": 0.5907498839808073,
+        "NDCG@20": 1.1192438220318845
+      },
+      "train_examples": 97171,
+      "seconds": 314.4689999999998,
+      "lr": 0.001
+    },
+    {
+      "epoch": 2,
+      "loss": 4.014950240322422,
+      "validation": {
+        "HR@5": 1.166489925768823,
+        "HR@10": 2.014846235418876,
+        "HR@20": 3.923647932131495,
+        "NDCG@5": 0.6478853836311926,
+        "NDCG@10": 0.9157443956362353,
+        "NDCG@20": 1.3974837934122295
+      },
+      "train_examples": 97171,
+      "seconds": 321.15599999999995,
+      "lr": 0.001
+    }
+  ],
+  "complete_epochs": 2,
+  "examples_per_epoch": 97171,
+  "validation_users_per_epoch": 943,
+  "unchanged_training": {
+    "hidden_size": 128,
+    "max_len": 50,
+    "num_blocks": 4,
+    "batch_size": 512,
+    "lr": 0.001,
+    "sample_N": 30
+  },
+  "tests_passed": {
+    "old_environment": 32,
+    "new_environment": 32
+  },
+  "limits": "Two full baseline epochs checked, not 500-epoch completion or full head training. No real test evaluation. No samples skipped or NaN replacements.",
+  "backup": "D:\\CodexWorkSpace\\实验论文\\before_cuda_startup_fix_20261130",
+  "final_regression_log": "D:\\CodexWorkSpace\\实验论文\\final_cuda_safe_tests_20261130.log",
+  "final_wrapper_check_passed": true,
+  "cpu_control": {
+    "completed": false,
+    "purpose": "diagnostic only; stopped after successful two-epoch GPU verification",
+    "last_status": {
+      "state": "training",
+      "epoch": 1,
+      "batch": 126,
+      "batches": 190,
+      "pid": 14928
+    }
+  },
+  "subsequent_failure_reported": true,
+  "workaround_is_not_a_stability_guarantee": true,
+  "latest_code_review": "PYTHON_LOGIC_AUDIT.json",
+  "latest_failure_diagnosis": "NUMERICAL_FAILURE_DIAGNOSIS.json",
+  "gpu_fix_complete": false,
+  "post_restart_error_reproduced": true,
+  "local_gpu_triage_paused_by_user": true,
+  "latest_source_logic_review": "SERVER_LOGIC_REVIEW.json"
+}

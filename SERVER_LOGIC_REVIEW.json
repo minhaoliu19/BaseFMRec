@@ -1,0 +1,1398 @@
+{
+  "date": "2026-11-30",
+  "scope": "Source logic and CPU integration; local GPU triage paused by user",
+  "tests_passed": 54,
+  "validation": {
+    "python_files_compiled": 22,
+    "datasets": {
+      "ml-100k": {
+        "audit": {
+          "users": 943,
+          "items": 1682,
+          "train_examples": 97171,
+          "dataset": "ml-100k",
+          "train_interactions": 98114,
+          "validation_targets": 943,
+          "test_targets": 943,
+          "candidate_items": 1682,
+          "scope": "all users; all eligible training prefixes; full catalog",
+          "first_event_policy": "First training event is history; all later training events are targets.",
+          "holdout_policy": "Validation and test targets are not inserted into training.",
+          "total_interactions": 100000
+        },
+        "item_id_mapping": {
+          "source_index_base": 1,
+          "runtime_index_base": 1,
+          "item_id_offset_from_source": 0,
+          "source_file_unchanged": true
+        },
+        "prefix_boundary_checks": 6,
+        "training_history_length": {
+          "max": 735,
+          "median": 63.0,
+          "p95": 308.5999999999999
+        }
+      },
+      "amazon_beauty": {
+        "audit": {
+          "users": 22363,
+          "items": 12101,
+          "train_examples": 131413,
+          "dataset": "amazon_beauty",
+          "train_interactions": 153776,
+          "validation_targets": 22363,
+          "test_targets": 22363,
+          "candidate_items": 12101,
+          "scope": "all users; all eligible training prefixes; full catalog",
+          "first_event_policy": "First training event is history; all later training events are targets.",
+          "holdout_policy": "Validation and test targets are not inserted into training.",
+          "total_interactions": 198502
+        },
+        "item_id_mapping": {
+          "source_index_base": 1,
+          "runtime_index_base": 1,
+          "item_id_offset_from_source": 0,
+          "source_file_unchanged": true
+        },
+        "prefix_boundary_checks": 6,
+        "training_history_length": {
+          "max": 202,
+          "median": 4.0,
+          "p95": 19.0
+        }
+      },
+      "steam": {
+        "audit": {
+          "users": 281428,
+          "items": 13044,
+          "train_examples": 2644601,
+          "dataset": "steam",
+          "train_interactions": 2926029,
+          "validation_targets": 281428,
+          "test_targets": 281428,
+          "candidate_items": 13044,
+          "scope": "all users; all eligible training prefixes; full catalog",
+          "first_event_policy": "First training event is history; all later training events are targets.",
+          "holdout_policy": "Validation and test targets are not inserted into training.",
+          "total_interactions": 3488885
+        },
+        "item_id_mapping": {
+          "source_index_base": 1,
+          "runtime_index_base": 1,
+          "item_id_offset_from_source": 0,
+          "source_file_unchanged": true
+        },
+        "prefix_boundary_checks": 6,
+        "training_history_length": {
+          "max": 1229,
+          "median": 6.0,
+          "p95": 31.0
+        }
+      },
+      "yelp": {
+        "audit": {
+          "users": 100567,
+          "items": 59979,
+          "train_examples": 2504367,
+          "dataset": "yelp",
+          "train_interactions": 2604934,
+          "validation_targets": 100567,
+          "test_targets": 100567,
+          "candidate_items": 59979,
+          "scope": "all users; all eligible training prefixes; full catalog",
+          "first_event_policy": "First training event is history; all later training events are targets.",
+          "holdout_policy": "Validation and test targets are not inserted into training.",
+          "total_interactions": 2806068
+        },
+        "item_id_mapping": {
+          "source_index_base": 0,
+          "runtime_index_base": 1,
+          "item_id_offset_from_source": 1,
+          "source_file_unchanged": true
+        },
+        "prefix_boundary_checks": 6,
+        "training_history_length": {
+          "max": 2462,
+          "median": 14.0,
+          "p95": 80.0
+        }
+      }
+    },
+    "cpu_integration": {
+      "users": [
+        19,
+        34
+      ],
+      "catalog_items": 1682,
+      "result": {
+        "completed": true,
+        "test_evaluated": false,
+        "seeds": [
+          1997
+        ],
+        "dataset": {
+          "users": 2,
+          "items": 1682,
+          "train_examples": 34,
+          "dataset": "ml-100k",
+          "train_interactions": 36,
+          "validation_targets": 2,
+          "test_targets": 2,
+          "candidate_items": 1682,
+          "scope": "all users; all eligible training prefixes; full catalog",
+          "first_event_policy": "First training event is history; all later training events are targets.",
+          "holdout_policy": "Validation and test targets are not inserted into training.",
+          "total_interactions": 40,
+          "item_id_mapping": {
+            "item_id_offset_from_source": 0
+          }
+        },
+        "full_data": true,
+        "coverage_verified": true
+      },
+      "note": "Two real users with their complete original training histories; reduced model only for integration, not performance evidence."
+    },
+    "formal_experiment_run": false,
+    "actual_test_evaluated": false,
+    "gpu_execution_used": false
+  },
+  "data_files_unchanged": true,
+  "dataset_files": 22,
+  "changes": [
+    "Separate raw interaction activity from capped promotion/recovery evidence via explicit config",
+    "Commit best-model payload with model/optimizer/RNG in latest.pt in both stages",
+    "Restore derived training history from committed checkpoint",
+    "Check output protocol before writing baseline environment metadata"
+  ],
+  "reviewed_python_files": [
+    {
+      "file": "src\\adaptive_lifecycle.py",
+      "lines": 266,
+      "sha256": "75b4c3efa345124a3fc9132dd2b137a53109f165599a0aa3c2298b331a29cebf",
+      "symbols": [
+        {
+          "name": "inverse_softplus",
+          "line": 11
+        },
+        {
+          "name": "deterministic_prefix_sum",
+          "line": 15
+        },
+        {
+          "name": "logit",
+          "line": 34
+        },
+        {
+          "name": "AdaptiveLifecycle",
+          "line": 38
+        },
+        {
+          "name": "__init__",
+          "line": 39
+        },
+        {
+          "name": "thresholds",
+          "line": 107
+        },
+        {
+          "name": "state_weights",
+          "line": 111
+        },
+        {
+          "name": "learned_parameters",
+          "line": 115
+        },
+        {
+          "name": "burst_evidence",
+          "line": 131
+        },
+        {
+          "name": "state_from_assignments",
+          "line": 151
+        },
+        {
+          "name": "recommendation_weights",
+          "line": 237
+        },
+        {
+          "name": "summary",
+          "line": 250
+        }
+      ]
+    },
+    {
+      "file": "src\\fmrec.py",
+      "lines": 486,
+      "sha256": "bc0206b239f20dffbc866c7e7c3c79d49ec5f84e8ad97f4312178d56e6caabcb",
+      "symbols": [
+        {
+          "name": "SiLU",
+          "line": 19
+        },
+        {
+          "name": "LayerNorm",
+          "line": 23
+        },
+        {
+          "name": "SublayerConnection",
+          "line": 42
+        },
+        {
+          "name": "PositionwiseFeedForward",
+          "line": 58
+        },
+        {
+          "name": "MultiHeadedAttention",
+          "line": 80
+        },
+        {
+          "name": "TransformerBlock",
+          "line": 115
+        },
+        {
+          "name": "Transformer_rep",
+          "line": 129
+        },
+        {
+          "name": "FM_xstart",
+          "line": 150
+        },
+        {
+          "name": "FMRec",
+          "line": 248
+        },
+        {
+          "name": "forward",
+          "line": 20
+        },
+        {
+          "name": "__init__",
+          "line": 24
+        },
+        {
+          "name": "forward",
+          "line": 33
+        },
+        {
+          "name": "__init__",
+          "line": 48
+        },
+        {
+          "name": "forward",
+          "line": 53
+        },
+        {
+          "name": "__init__",
+          "line": 61
+        },
+        {
+          "name": "init_weights",
+          "line": 68
+        },
+        {
+          "name": "forward",
+          "line": 74
+        },
+        {
+          "name": "__init__",
+          "line": 81
+        },
+        {
+          "name": "init_weights",
+          "line": 91
+        },
+        {
+          "name": "forward",
+          "line": 94
+        },
+        {
+          "name": "__init__",
+          "line": 116
+        },
+        {
+          "name": "forward",
+          "line": 124
+        },
+        {
+          "name": "__init__",
+          "line": 130
+        },
+        {
+          "name": "forward",
+          "line": 141
+        },
+        {
+          "name": "__init__",
+          "line": 151
+        },
+        {
+          "name": "xavier_normal_initialization",
+          "line": 190
+        },
+        {
+          "name": "timestep_embedding",
+          "line": 205
+        },
+        {
+          "name": "forward",
+          "line": 224
+        },
+        {
+          "name": "__init__",
+          "line": 249
+        },
+        {
+          "name": "from_flattened_numpy",
+          "line": 261
+        },
+        {
+          "name": "to_flattened_numpy",
+          "line": 265
+        },
+        {
+          "name": "rk45_sampler",
+          "line": 269
+        },
+        {
+          "name": "euler_sampler",
+          "line": 304
+        },
+        {
+          "name": "reverse_p_sample_rf",
+          "line": 342
+        },
+        {
+          "name": "Sin_fn",
+          "line": 355
+        },
+        {
+          "name": "Cos_fn",
+          "line": 361
+        },
+        {
+          "name": "a_t_fn",
+          "line": 368
+        },
+        {
+          "name": "b_t_fn",
+          "line": 371
+        },
+        {
+          "name": "a_t_derivative",
+          "line": 374
+        },
+        {
+          "name": "b_t_derivative",
+          "line": 377
+        },
+        {
+          "name": "T",
+          "line": 381
+        },
+        {
+          "name": "q_sample_rf",
+          "line": 385
+        },
+        {
+          "name": "logit_normal_sampling_torch",
+          "line": 409
+        },
+        {
+          "name": "Mode_sample_timestep",
+          "line": 417
+        },
+        {
+          "name": "CosMap_sample_timesteps",
+          "line": 427
+        },
+        {
+          "name": "forward",
+          "line": 435
+        },
+        {
+          "name": "ode_func",
+          "line": 283
+        }
+      ]
+    },
+    {
+      "file": "src\\full_sequence_data.py",
+      "lines": 91,
+      "sha256": "e1a751cbb4f187ccefa16fbffab13ef808e43b14e044b1f45c7cf2f1db51729b",
+      "symbols": [
+        {
+          "name": "normalize_item_ids",
+          "line": 16
+        },
+        {
+          "name": "load_full_dataset",
+          "line": 48
+        },
+        {
+          "name": "FullPrefixDataset",
+          "line": 54
+        },
+        {
+          "name": "full_train_loader",
+          "line": 87
+        },
+        {
+          "name": "__init__",
+          "line": 55
+        },
+        {
+          "name": "__len__",
+          "line": 68
+        },
+        {
+          "name": "__getitem__",
+          "line": 71
+        }
+      ]
+    },
+    {
+      "file": "src\\main.py",
+      "lines": 29,
+      "sha256": "0c44a0f9ff5027a7372b43f4e42849c8cb77616ecb04cb91dbe764b5c0dda377",
+      "symbols": [
+        {
+          "name": "main",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "file": "src\\model.py",
+      "lines": 234,
+      "sha256": "f3a942f6fd3627e8a9f396e8e26c0f93d322839aeeb3b37d264d2c483956a4b2",
+      "symbols": [
+        {
+          "name": "LayerNorm",
+          "line": 15
+        },
+        {
+          "name": "Att_FM_model",
+          "line": 34
+        },
+        {
+          "name": "create_model_FM",
+          "line": 232
+        },
+        {
+          "name": "__init__",
+          "line": 16
+        },
+        {
+          "name": "forward",
+          "line": 25
+        },
+        {
+          "name": "__init__",
+          "line": 35
+        },
+        {
+          "name": "fm_pre",
+          "line": 51
+        },
+        {
+          "name": "reverse",
+          "line": 55
+        },
+        {
+          "name": "loss_rec",
+          "line": 59
+        },
+        {
+          "name": "loss_fm_ce",
+          "line": 62
+        },
+        {
+          "name": "fm_rep_pre",
+          "line": 73
+        },
+        {
+          "name": "loss_rmse",
+          "line": 77
+        },
+        {
+          "name": "routing_rep_pre",
+          "line": 81
+        },
+        {
+          "name": "regularization_rep",
+          "line": 90
+        },
+        {
+          "name": "regularization_seq_item_rep",
+          "line": 97
+        },
+        {
+          "name": "loss_FM_mse",
+          "line": 105
+        },
+        {
+          "name": "position_sincos_embedding",
+          "line": 110
+        },
+        {
+          "name": "switch_Matrix",
+          "line": 127
+        },
+        {
+          "name": "balanced_mse_loss",
+          "line": 141
+        },
+        {
+          "name": "forward",
+          "line": 172
+        }
+      ]
+    },
+    {
+      "file": "src\\predict_score_fusion.py",
+      "lines": 64,
+      "sha256": "33aa2230d5a8deaf0ece87f65c569f751aad98a0bfeaed7bdf0deadd2a0e31a9",
+      "symbols": [
+        {
+          "name": "recommend",
+          "line": 14
+        },
+        {
+          "name": "main",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "file": "src\\score_fusion.py",
+      "lines": 194,
+      "sha256": "f6944135789ad8c2ff0df2f0da5b2924cf212d80cc78e90e32e457ac77f42d74",
+      "symbols": [
+        {
+          "name": "head_kwargs",
+          "line": 11
+        },
+        {
+          "name": "LifecycleScoreHead",
+          "line": 19
+        },
+        {
+          "name": "fuse_scores",
+          "line": 90
+        },
+        {
+          "name": "FrozenScoreFusion",
+          "line": 126
+        },
+        {
+          "name": "load_frozen_baseline",
+          "line": 157
+        },
+        {
+          "name": "load_score_fusion",
+          "line": 179
+        },
+        {
+          "name": "__init__",
+          "line": 25
+        },
+        {
+          "name": "forward",
+          "line": 39
+        },
+        {
+          "name": "__init__",
+          "line": 128
+        },
+        {
+          "name": "train",
+          "line": 136
+        },
+        {
+          "name": "baseline_scores",
+          "line": 141
+        },
+        {
+          "name": "lifecycle_scores",
+          "line": 148
+        },
+        {
+          "name": "forward",
+          "line": 151
+        }
+      ]
+    },
+    {
+      "file": "src\\server_score_fusion.py",
+      "lines": 224,
+      "sha256": "6569de583c101a0856d6ab06feedd58493494529d1d7e553c458230e500c26c1",
+      "symbols": [
+        {
+          "name": "audit_dataset",
+          "line": 28
+        },
+        {
+          "name": "verify_epoch_coverage",
+          "line": 44
+        },
+        {
+          "name": "stage_signature",
+          "line": 51
+        },
+        {
+          "name": "make_fusion",
+          "line": 55
+        },
+        {
+          "name": "aggregate_tests",
+          "line": 64
+        },
+        {
+          "name": "run_pipeline",
+          "line": 70
+        },
+        {
+          "name": "main",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "file": "src\\server_train.py",
+      "lines": 473,
+      "sha256": "b59b374501c3bcc146fefb5a2cc4e235b06e720bbc098d471f9fdd1bd46dc984",
+      "symbols": [
+        {
+          "name": "atomic_json",
+          "line": 41
+        },
+        {
+          "name": "atomic_save",
+          "line": 48
+        },
+        {
+          "name": "load_checkpoint",
+          "line": 54
+        },
+        {
+          "name": "cpu_model_state",
+          "line": 59
+        },
+        {
+          "name": "restore_committed_best",
+          "line": 64
+        },
+        {
+          "name": "digest",
+          "line": 83
+        },
+        {
+          "name": "seed_all",
+          "line": 90
+        },
+        {
+          "name": "rng_state",
+          "line": 95
+        },
+        {
+          "name": "restore_rng",
+          "line": 100
+        },
+        {
+          "name": "validate_config",
+          "line": 107
+        },
+        {
+          "name": "validate_data",
+          "line": 132
+        },
+        {
+          "name": "catalog_signature",
+          "line": 147
+        },
+        {
+          "name": "model_args",
+          "line": 154
+        },
+        {
+          "name": "build_model",
+          "line": 162
+        },
+        {
+          "name": "shared_hash",
+          "line": 174
+        },
+        {
+          "name": "eval_loader",
+          "line": 182
+        },
+        {
+          "name": "evaluate",
+          "line": 189
+        },
+        {
+          "name": "finite_or_raise",
+          "line": 207
+        },
+        {
+          "name": "check_optimizer_state",
+          "line": 217
+        },
+        {
+          "name": "save_numerical_failure",
+          "line": 238
+        },
+        {
+          "name": "update",
+          "line": 258
+        },
+        {
+          "name": "make_optimizer",
+          "line": 286
+        },
+        {
+          "name": "train_one",
+          "line": 291
+        },
+        {
+          "name": "aggregate",
+          "line": 356
+        },
+        {
+          "name": "cuda_runtime_settings",
+          "line": 368
+        },
+        {
+          "name": "environment",
+          "line": 378
+        },
+        {
+          "name": "main",
+          "line": 391
+        },
+        {
+          "name": "cpu_copy",
+          "line": 243
+        }
+      ]
+    },
+    {
+      "file": "src\\stable_optimizer.py",
+      "lines": 48,
+      "sha256": "8bcdd648ad9a9289dd6255dfc8d9796912c46243fb6c870f413a4410024baef3",
+      "symbols": [
+        {
+          "name": "CPUAdam",
+          "line": 7
+        },
+        {
+          "name": "__init__",
+          "line": 8
+        },
+        {
+          "name": "zero_grad",
+          "line": 14
+        },
+        {
+          "name": "step",
+          "line": 23
+        },
+        {
+          "name": "load_state_dict",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "file": "src\\train_score_fusion.py",
+      "lines": 271,
+      "sha256": "ed8c68450ec27d98877f52e4c8b8171fb0ef8de64a7633c5521d03ec60c42028",
+      "symbols": [
+        {
+          "name": "validate_fusion_config",
+          "line": 29
+        },
+        {
+          "name": "make_loaders",
+          "line": 74
+        },
+        {
+          "name": "evaluate_grid",
+          "line": 85
+        },
+        {
+          "name": "train_epoch",
+          "line": 113
+        },
+        {
+          "name": "run_experiment",
+          "line": 162
+        }
+      ]
+    },
+    {
+      "file": "src\\trainer.py",
+      "lines": 44,
+      "sha256": "1a90b43ad463b4a861334f5d3ab7aecabc8f3091ab311262cee267f510dffb23",
+      "symbols": [
+        {
+          "name": "forward_batch",
+          "line": 4
+        },
+        {
+          "name": "cal_hr",
+          "line": 7
+        },
+        {
+          "name": "cal_ndcg",
+          "line": 15
+        },
+        {
+          "name": "dcg",
+          "line": 27
+        },
+        {
+          "name": "hrs_and_ndcgs_k",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "file": "src\\utils.py",
+      "lines": 146,
+      "sha256": "e5a1e79012bf9e2da541772d5308fe2114cc02f9b8dfe852bdf704fb49ea7a23",
+      "symbols": [
+        {
+          "name": "lifecycle_collate",
+          "line": 11
+        },
+        {
+          "name": "TrainDataset",
+          "line": 17
+        },
+        {
+          "name": "Data_Train",
+          "line": 42
+        },
+        {
+          "name": "ValDataset",
+          "line": 67
+        },
+        {
+          "name": "Data_Val",
+          "line": 90
+        },
+        {
+          "name": "TestDataset",
+          "line": 106
+        },
+        {
+          "name": "Data_Test",
+          "line": 132
+        },
+        {
+          "name": "__init__",
+          "line": 18
+        },
+        {
+          "name": "__len__",
+          "line": 23
+        },
+        {
+          "name": "__getitem__",
+          "line": 26
+        },
+        {
+          "name": "_getseq",
+          "line": 38
+        },
+        {
+          "name": "__init__",
+          "line": 43
+        },
+        {
+          "name": "split_onebyone",
+          "line": 50
+        },
+        {
+          "name": "get_pytorch_dataloaders",
+          "line": 61
+        },
+        {
+          "name": "__init__",
+          "line": 68
+        },
+        {
+          "name": "__len__",
+          "line": 75
+        },
+        {
+          "name": "__getitem__",
+          "line": 78
+        },
+        {
+          "name": "__init__",
+          "line": 91
+        },
+        {
+          "name": "get_pytorch_dataloaders",
+          "line": 99
+        },
+        {
+          "name": "__init__",
+          "line": 107
+        },
+        {
+          "name": "__len__",
+          "line": 115
+        },
+        {
+          "name": "__getitem__",
+          "line": 118
+        },
+        {
+          "name": "__init__",
+          "line": 133
+        },
+        {
+          "name": "get_pytorch_dataloaders",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "file": "tests\\test_adaptive_lifecycle.py",
+      "lines": 135,
+      "sha256": "bed97b114ccb516f98d06846bcbfbbc4759f0a6979b10b6c758894e8893acb2e",
+      "symbols": [
+        {
+          "name": "module",
+          "line": 17
+        },
+        {
+          "name": "replay",
+          "line": 23
+        },
+        {
+          "name": "AdaptiveTests",
+          "line": 30
+        },
+        {
+          "name": "setUpClass",
+          "line": 32
+        },
+        {
+          "name": "test_burst_first_one_decay_exact_zero_and_causal_prefix",
+          "line": 34
+        },
+        {
+          "name": "test_reset_requires_observed_unrelated_gap",
+          "line": 45
+        },
+        {
+          "name": "test_cap_and_decay_receive_finite_nonzero_gradients",
+          "line": 52
+        },
+        {
+          "name": "test_long_burst_cannot_keep_maturing_forever",
+          "line": 60
+        },
+        {
+          "name": "test_demotes_to_s1_keeps_peak_and_recovery_is_easier",
+          "line": 67
+        },
+        {
+          "name": "test_padding_does_not_change_states_activity_or_evidence",
+          "line": 81
+        },
+        {
+          "name": "test_weight_increases_in_both_level_and_activity",
+          "line": 87
+        },
+        {
+          "name": "test_fusion_backward_diagnostics_and_empty_history",
+          "line": 98
+        },
+        {
+          "name": "test_v2_checkpoint_roundtrip_and_version_default",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "file": "tests\\test_full_server.py",
+      "lines": 152,
+      "sha256": "588d87a07fd3795bb8af9af69912061f8dda9cb0f0db0370bf01e2da7ae12575",
+      "symbols": [
+        {
+          "name": "fixture",
+          "line": 21
+        },
+        {
+          "name": "FullServerTests",
+          "line": 32
+        },
+        {
+          "name": "setUpClass",
+          "line": 34
+        },
+        {
+          "name": "test_lazy_prefixes_are_identical_to_original_exhaustive_expansion",
+          "line": 37
+        },
+        {
+          "name": "test_zero_based_ids_preserve_every_real_interaction_and_source",
+          "line": 51
+        },
+        {
+          "name": "test_normalization_leaves_one_based_data_identical_and_rejects_mixed_maps",
+          "line": 64
+        },
+        {
+          "name": "test_zero_based_dataset_metadata_survives_complete_pipeline",
+          "line": 72
+        },
+        {
+          "name": "test_lazy_index_storage_scales_with_users_not_number_of_prefix_copies",
+          "line": 85
+        },
+        {
+          "name": "test_full_pipeline_completes_all_prefixes_and_defers_test_for_all_seeds",
+          "line": 94
+        },
+        {
+          "name": "test_stop_and_resume_matches_uninterrupted_and_does_not_test_early",
+          "line": 115
+        },
+        {
+          "name": "test_standard_ml100k_audit_rejects_a_subset_and_cli_has_no_subset_options",
+          "line": 132
+        },
+        {
+          "name": "test_formal_baseline_loader_rejects_previous_subset_checkpoint",
+          "line": 139
+        }
+      ]
+    },
+    {
+      "file": "tests\\test_logic_review.py",
+      "lines": 91,
+      "sha256": "8b562d2f91033929a44f9a6296081dd95f35aa2045664daddfb9c8d16dfce83d",
+      "symbols": [
+        {
+          "name": "LogicReviewTests",
+          "line": 15
+        },
+        {
+          "name": "setUpClass",
+          "line": 17
+        },
+        {
+          "name": "base",
+          "line": 19
+        },
+        {
+          "name": "test_baseline_rejects_nonfinite_and_invalid_loss_settings",
+          "line": 21
+        },
+        {
+          "name": "test_adaptive_rejects_nonfinite_direct_parameters",
+          "line": 27
+        },
+        {
+          "name": "test_optional_version_and_options_work_consistently",
+          "line": 32
+        },
+        {
+          "name": "test_linear_flow_derivatives_match_finite_differences",
+          "line": 37
+        },
+        {
+          "name": "test_catalog_fingerprint_checks_identity_not_only_size",
+          "line": 45
+        },
+        {
+          "name": "test_numpy_histories_preserve_concatenation_and_target_isolation",
+          "line": 56
+        },
+        {
+          "name": "test_cpu_optimizer_never_partially_copies_nonfinite_weights",
+          "line": 63
+        },
+        {
+          "name": "test_calibration_overflow_is_rejected",
+          "line": 73
+        },
+        {
+          "name": "test_bad_loss_component_is_named_before_backward_or_update",
+          "line": 77
+        },
+        {
+          "name": "corrupt",
+          "line": 66
+        },
+        {
+          "name": "BadModel",
+          "line": 79
+        },
+        {
+          "name": "__init__",
+          "line": 80
+        },
+        {
+          "name": "forward",
+          "line": 82
+        },
+        {
+          "name": "loss_fm_ce",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "file": "tests\\test_numerical_update.py",
+      "lines": 69,
+      "sha256": "a0fad2373423ded767c5c4963fb60b989b872f1c7583134e34b5def9ecb52378",
+      "symbols": [
+        {
+          "name": "NumericalUpdateTests",
+          "line": 14
+        },
+        {
+          "name": "setUpClass",
+          "line": 16
+        },
+        {
+          "name": "test_native_and_manual_layernorm_math_and_gradients_agree",
+          "line": 18
+        },
+        {
+          "name": "test_legacy_args_keep_manual_and_new_config_uses_native",
+          "line": 28
+        },
+        {
+          "name": "test_finite_gradient_can_overflow_adam_state_while_parameter_is_finite",
+          "line": 37
+        },
+        {
+          "name": "test_negative_second_moment_is_rejected",
+          "line": 43
+        },
+        {
+          "name": "test_failure_snapshot_preserves_state_and_is_marked_diagnostic",
+          "line": 48
+        },
+        {
+          "name": "test_cpu_backend_reaches_head_and_records_native_model_mode",
+          "line": 58
+        }
+      ]
+    },
+    {
+      "file": "tests\\test_score_fusion.py",
+      "lines": 198,
+      "sha256": "343302a9662bea290a26e8a8253ce336c73ec30292bcc06a239ef7853fd88748",
+      "symbols": [
+        {
+          "name": "fixture",
+          "line": 19
+        },
+        {
+          "name": "make_model",
+          "line": 30
+        },
+        {
+          "name": "ScoreFusionTests",
+          "line": 40
+        },
+        {
+          "name": "setUpClass",
+          "line": 42
+        },
+        {
+          "name": "test_zero_alpha_is_exact_baseline_and_zero_confidence_is_safe",
+          "line": 45
+        },
+        {
+          "name": "test_alpha_one_can_change_candidates_outside_original_top_positions",
+          "line": 56
+        },
+        {
+          "name": "test_invalid_or_nonfinite_scores_fail_instead_of_replacement",
+          "line": 62
+        },
+        {
+          "name": "test_head_gradients_exist_and_all_baseline_weights_remain_frozen",
+          "line": 69
+        },
+        {
+          "name": "test_chunking_and_right_padding_do_not_change_scores",
+          "line": 88
+        },
+        {
+          "name": "test_target_never_enters_train_val_or_test_history",
+          "line": 103
+        },
+        {
+          "name": "test_zero_alpha_metrics_equal_existing_server_baseline_evaluation",
+          "line": 113
+        },
+        {
+          "name": "test_resume_matches_uninterrupted_and_selection_keeps_baseline_option",
+          "line": 121
+        },
+        {
+          "name": "test_checkpoint_loading_rejects_old_condition_injection",
+          "line": 141
+        },
+        {
+          "name": "test_test_runs_only_after_selection_and_is_cached",
+          "line": 153
+        },
+        {
+          "name": "test_configuration_cannot_disable_baseline_fallback",
+          "line": 171
+        },
+        {
+          "name": "test_saved_fusion_loads_for_inference_and_rejects_wrong_backbone",
+          "line": 177
+        }
+      ]
+    },
+    {
+      "file": "tests\\test_server_logic_review.py",
+      "lines": 173,
+      "sha256": "7e9838c07285b2440af044efb1ccdc122dec536fd79dbb82a1deafc52a26dabc",
+      "symbols": [
+        {
+          "name": "fixture",
+          "line": 24
+        },
+        {
+          "name": "fusion_model",
+          "line": 36
+        },
+        {
+          "name": "replay",
+          "line": 44
+        },
+        {
+          "name": "metrics",
+          "line": 49
+        },
+        {
+          "name": "ServerLogicReviewTests",
+          "line": 53
+        },
+        {
+          "name": "setUpClass",
+          "line": 55
+        },
+        {
+          "name": "test_raw_activity_survives_capped_burst_without_inventing_evidence",
+          "line": 58
+        },
+        {
+          "name": "test_active_mature_interest_does_not_demote_during_continuous_visits",
+          "line": 68
+        },
+        {
+          "name": "test_old_checkpoints_keep_evidence_activity_new_server_config_uses_raw",
+          "line": 80
+        },
+        {
+          "name": "test_best_snapshot_does_not_follow_live_parameter_updates",
+          "line": 89
+        },
+        {
+          "name": "test_latest_can_recover_missing_best_and_reject_legacy_future_best",
+          "line": 97
+        },
+        {
+          "name": "test_baseline_crash_between_best_and_latest_rolls_back_selection",
+          "line": 108
+        },
+        {
+          "name": "test_head_crash_between_best_and_latest_rolls_back_selection",
+          "line": 138
+        },
+        {
+          "name": "interrupt",
+          "line": 111
+        },
+        {
+          "name": "interrupt",
+          "line": 141
+        },
+        {
+          "name": "grid",
+          "line": 145
+        },
+        {
+          "name": "checked_update",
+          "line": 126
+        },
+        {
+          "name": "checked_train",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "file": "tests\\test_stable_optimizer.py",
+      "lines": 43,
+      "sha256": "2250608c307ab8e189315bbc7b78d351687365469dbe94fe51d30e9086991213",
+      "symbols": [
+        {
+          "name": "StableOptimizerTests",
+          "line": 11
+        },
+        {
+          "name": "test_matches_clipped_cpu_adam_and_resume",
+          "line": 12
+        },
+        {
+          "name": "test_rejects_nonfinite_gradient_without_weight_update",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "file": "tools\\inspect_adaptive_lifecycle.py",
+      "lines": 56,
+      "sha256": "f336a60a1954c7c2630efe8f2361c58cc951e1e629ac39e75c1fc3dff5e93af1",
+      "symbols": [
+        {
+          "name": "main",
+          "line": 15
+        }
+      ]
+    }
+  ],
+  "parent_launcher": "D:\\CodexWorkSpace\\BaseFMRec\\main.py",
+  "backup": "D:\\CodexWorkSpace\\实验论文\\BaseFMRec_before_server_logic_review_20261130.zip",
+  "changed_files": [
+    "src/server_train.py",
+    "src/train_score_fusion.py",
+    "src/adaptive_lifecycle.py",
+    "configs/score_fusion_server.json",
+    "tests/test_server_logic_review.py",
+    "README.md",
+    "SERVER_LOGIC_REVIEW.md",
+    "SERVER_LOGIC_REVIEW.json",
+    "PYTHON_LOGIC_AUDIT.json",
+    "NUMERICAL_FAILURE_DIAGNOSIS.json",
+    "CUDA_RUNTIME_FIX.json"
+  ],
+  "gpu_fix_complete": false,
+  "rtx4090_tested": false,
+  "per_file_line_by_line_desktop_task": "Paused; not resumed by this review",
+  "report": "SERVER_LOGIC_REVIEW.md",
+  "regression_log": "D:\\CodexWorkSpace\\实验论文\\server_logic_review_20261130\\regression_tests.log",
+  "limitations": [
+    "No proof of recommendation gains or balanced states",
+    "Formal same-memory/no-state ablation not yet exposed in score-head configuration",
+    "Full-history replay time/memory not measured on RTX 4090",
+    "Original attention padding behavior retained for matched backbone comparison"
+  ]
+}

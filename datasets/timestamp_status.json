@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-26",
+  "all_datasets_ready": false,
+  "original_files_preserved": true,
+  "model_code_modified": false,
+  "datasets": {
+    "ml-100k": {
+      "original_dataset_sha256": "318f45805a49e111457957adaaa69a68c09d4a89540ab121252127a0adc9af4a",
+      "users": 943,
+      "items": 1682,
+      "events": 100000,
+      "status": "complete",
+      "dataset": "ml-100k",
+      "output": "D:\\CodexWorkSpace\\BaseFMRec\\BaseFMRecCode\\datasets\\data\\ml-100k\\dataset_with_time.pkl",
+      "output_sha256": "2b3d8e6d88c703924f3b60e2eda38b6d3f547436c2c01ee04db04b6c6169d0bd",
+      "split_events": {
+        "train": 98114,
+        "val": 943,
+        "test": 943
+      },
+      "full_coverage": true,
+      "original_fields_equal": true,
+      "missing_timestamps": 0,
+      "backwards_time_steps": 0,
+      "tied_adjacent_times": 50561,
+      "positive_adjacent_gaps": 48496,
+      "tied_gap_fraction": 0.5104232916401668,
+      "min_timestamp": 874724710,
+      "max_timestamp": 893286638,
+      "start_utc": "1997-09-20T03:05:10+00:00",
+      "end_utc": "1998-04-22T23:10:38+00:00",
+      "all_times_at_utc_midnight": false,
+      "source_url": "https://files.grouplens.org/datasets/movielens/ml-100k.zip",
+      "source_sha256": "50d2a982c66986937beb9ffb3aa76efe955bf3d5c6b761f4e3a7cd717c6a3229",
+      "checksum_reference": "https://raw.githubusercontent.com/tensorflow/datasets/master/tensorflow_datasets/url_checksums/movielens.txt",
+      "matching_method": "Unique original (user_id,item_id), all 100000 pairs exactly equal",
+      "event_meaning": "rating submission time; not movie viewing time",
+      "source_precision": "seconds, with many genuine tied timestamps"
+    },
+    "amazon_beauty": {
+      "original_dataset_sha256": "1d5ba224ff02584bcde37d3dd9fd3191d440829e7fcb7fe42dcfd313dd2144cb",
+      "users": 22363,
+      "items": 12101,
+      "events": 198502,
+      "status": "complete",
+      "dataset": "amazon_beauty",
+      "output": "D:\\CodexWorkSpace\\BaseFMRec\\BaseFMRecCode\\datasets\\data\\amazon_beauty\\dataset_with_time.pkl",
+      "output_sha256": "f631e4717d1aca30fe984506744f9976db253dd33e0a25cfb20c3b4a309a28c0",
+      "split_events": {
+        "train": 153776,
+        "val": 22363,
+        "test": 22363
+      },
+      "full_coverage": true,
+      "original_fields_equal": true,
+      "missing_timestamps": 0,
+      "backwards_time_steps": 0,
+      "tied_adjacent_times": 77402,
+      "positive_adjacent_gaps": 98737,
+      "tied_gap_fraction": 0.4394370355230812,
+      "min_timestamp": 1023840000,
+      "max_timestamp": 1406073600,
+      "start_utc": "2002-06-12T00:00:00+00:00",
+      "end_utc": "2014-07-23T00:00:00+00:00",
+      "all_times_at_utc_midnight": true,
+      "source_url": "https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/reviews_Beauty_5.json.gz",
+      "mirror_url": "https://github.com/lianyixin/Amazon-Product-Classifier-and-Recommendation-UCSD-Dataset/blob/master/reviews_Beauty_5.json.gz",
+      "source_sha256": "e5925ec99023f1dc9c7d3dff7ef34cfeacd40d1b981b5525e1e4ba9c8abc18fe",
+      "checksum_reference": "https://huggingface.co/datasets/cmulgy/beauty/blob/00ea04e43c4cd3338237db86c8ffc2720bf5cfe3/reviews_Beauty_5.json.gz",
+      "matching_method": "Reproduce first-seen source users (0-based), stable time sort, first-seen items (1-based); exact equality of every full user sequence",
+      "event_meaning": "review date; not exact purchase time",
+      "source_precision": "calendar day encoded as Unix seconds; do not invent within-day order"
+    },
+    "steam": {
+      "original_dataset_sha256": "97ad5bb0cc7d730395e58197e90b68076786062b59cd7f44840269ff0e608ec6",
+      "users": 281428,
+      "items": 13044,
+      "events": 3488885,
+      "status": "not_restored",
+      "real_timestamps_available_in_current_pickle": false,
+      "reason": "Original identifier mapping/time source missing; checked timestamped public version is not identical. No values invented, no samples dropped.",
+      "rejected_candidate": {
+        "source": "https://github.com/Tiny-Snow/GenRec-Datasets",
+        "summary": {
+          "user_size": 281460,
+          "item_size": 11961,
+          "interactions": 3555275,
+          "density": 0.001056,
+          "interaction_length": {
+            "min": 5.0,
+            "max": 1535.0,
+            "avg": 12.631546
+          },
+          "title_token": {
+            "min": 1.0,
+            "max": 83.0,
+            "avg": 5.052337
+          }
+        },
+        "archive_sha256": "91a9a3b8e34c5590e39186ecf1dc7245fc9605436fb329d596eac0935a9a5437"
+      },
+      "next_requirement": "Corresponding original records and identifier maps, or a source that passes exact full-event alignment."
+    },
+    "yelp": {
+      "original_dataset_sha256": "cd6b5d70f712efa434042da26dd3289f5d2925d46a1043e814145ccd1d183a98",
+      "users": 100567,
+      "items": 59979,
+      "events": 2806068,
+      "status": "not_restored",
+      "real_timestamps_available_in_current_pickle": false,
+      "reason": "Original identifier mapping/time source missing; checked timestamped public version is not identical. No values invented, no samples dropped.",
+      "rejected_candidate": {
+        "source": "https://github.com/Tiny-Snow/GenRec-Datasets",
+        "summary": {
+          "user_size": 213170,
+          "item_size": 94304,
+          "interactions": 3277932,
+          "density": 0.000163,
+          "interaction_length": {
+            "min": 5.0,
+            "max": 3036.0,
+            "avg": 15.377079
+          },
+          "title_token": {
+            "min": 1.0,
+            "max": 20.0,
+            "avg": 4.50193
+          }
+        },
+        "archive_sha256": "a8efb8fa3450e5f57f2370aa31397ad1f76cae341789943fe797a011c012c2de"
+      },
+      "next_requirement": "Corresponding original records and identifier maps, or a source that passes exact full-event alignment."
+    }
+  }
+}

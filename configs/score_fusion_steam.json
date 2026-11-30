@@ -1,0 +1,56 @@
+{
+  "epochs": 50,
+  "patience": 10,
+  "batch_size": 128,
+  "lr": 0.001,
+  "train_alpha": 0.2,
+  "alpha_grid": [
+    0.0,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5
+  ],
+  "confidence_gate": true,
+  "num_interests": 8,
+  "promote": [
+    2.0,
+    3.5,
+    5.0
+  ],
+  "degrade_gap": 6.0,
+  "routing_temperature": 0.5,
+  "match_temperature": 0.2,
+  "candidate_chunk": 2048,
+  "grad_clip_norm": 1.0,
+  "lifecycle_version": "adaptive_v2",
+  "lifecycle_options": {
+    "activity_source": "raw",
+    "burst_cap": 5.0,
+    "burst_power": 1.5,
+    "burst_reset_gap": 2,
+    "activity_horizon": 8.0,
+    "evidence_horizon": 50.0,
+    "activity_scale": 3.0,
+    "activity_up": [
+      0.25,
+      0.4,
+      0.55
+    ],
+    "down_ratio": 0.5,
+    "recovery_ratio": 0.35,
+    "recovery_activity_ratio": 0.8,
+    "fresh_bursts": [
+      1,
+      1,
+      2
+    ],
+    "recovery_bursts": 1,
+    "min_dwell": 2,
+    "activity_power": 1.0,
+    "record_trace": true,
+    "discount_memory": true
+  }
+}

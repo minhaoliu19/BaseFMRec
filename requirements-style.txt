@@ -1,0 +1,4 @@
+# Optional developer tools. Install separately from the training environment.
+black==24.10.0
+isort==5.13.2
+pycodestyle==2.12.1

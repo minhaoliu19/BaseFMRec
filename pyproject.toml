@@ -1,0 +1,23 @@
+[tool.black]
+line-length = 79
+target-version = ["py310"]
+include = '(src/(score_fusion|server_score_fusion)\.py|tests/test_[^/]+\.py|tools/(predict_score_fusion|inspect_adaptive_lifecycle)\.py)$'
+force-exclude = '/(main|server_train|model|fmrec|full_sequence_data|utils|trainer|stable_optimizer)\.py$'
+extend-exclude = '/(\.venv[^/]*|runs|datasets)/'
+
+[tool.isort]
+profile = "black"
+line_length = 79
+py_version = 310
+src_paths = ["src", "tools"]
+known_first_party = [
+    "fmrec", "full_sequence_data", "model", "predict_score_fusion",
+    "score_fusion", "server_score_fusion", "server_train",
+    "stable_optimizer", "trainer", "utils",
+]
+filter_files = true
+extend_skip = [
+    ".venv", ".venv-server", ".venv-style", "datasets", "runs",
+    "main.py", "server_train.py", "model.py", "fmrec.py",
+    "full_sequence_data.py", "utils.py", "trainer.py", "stable_optimizer.py",
+]

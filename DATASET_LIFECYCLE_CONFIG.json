@@ -1,0 +1,294 @@
+{
+  "date": "2026-11-30",
+  "tests_passed": 60,
+  "profiles": {
+    "configs/score_fusion_ml-100k.json": {
+      "epochs": 50,
+      "patience": 10,
+      "batch_size": 128,
+      "lr": 0.001,
+      "train_alpha": 0.2,
+      "alpha_grid": [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ],
+      "confidence_gate": true,
+      "num_interests": 8,
+      "promote": [
+        4.0,
+        8.0,
+        12.0
+      ],
+      "degrade_gap": 8.0,
+      "routing_temperature": 0.5,
+      "match_temperature": 0.2,
+      "candidate_chunk": 2048,
+      "grad_clip_norm": 1.0,
+      "lifecycle_version": "adaptive_v2",
+      "lifecycle_options": {
+        "activity_source": "raw",
+        "burst_cap": 5.0,
+        "burst_power": 1.5,
+        "burst_reset_gap": 3,
+        "activity_horizon": 12.0,
+        "evidence_horizon": 80.0,
+        "activity_scale": 3.0,
+        "activity_up": [
+          0.25,
+          0.4,
+          0.55
+        ],
+        "down_ratio": 0.5,
+        "recovery_ratio": 0.35,
+        "recovery_activity_ratio": 0.8,
+        "fresh_bursts": [
+          1,
+          2,
+          2
+        ],
+        "recovery_bursts": 1,
+        "min_dwell": 2,
+        "activity_power": 1.0,
+        "record_trace": true,
+        "discount_memory": true
+      }
+    },
+    "configs/score_fusion_amazon_beauty.json": {
+      "epochs": 50,
+      "patience": 10,
+      "batch_size": 128,
+      "lr": 0.001,
+      "train_alpha": 0.2,
+      "alpha_grid": [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ],
+      "confidence_gate": true,
+      "num_interests": 8,
+      "promote": [
+        1.5,
+        2.5,
+        4.0
+      ],
+      "degrade_gap": 4.0,
+      "routing_temperature": 0.5,
+      "match_temperature": 0.2,
+      "candidate_chunk": 2048,
+      "grad_clip_norm": 1.0,
+      "lifecycle_version": "adaptive_v2",
+      "lifecycle_options": {
+        "activity_source": "raw",
+        "burst_cap": 5.0,
+        "burst_power": 1.5,
+        "burst_reset_gap": 1,
+        "activity_horizon": 6.0,
+        "evidence_horizon": 40.0,
+        "activity_scale": 2.0,
+        "activity_up": [
+          0.25,
+          0.4,
+          0.55
+        ],
+        "down_ratio": 0.5,
+        "recovery_ratio": 0.35,
+        "recovery_activity_ratio": 0.8,
+        "fresh_bursts": [
+          1,
+          1,
+          2
+        ],
+        "recovery_bursts": 1,
+        "min_dwell": 2,
+        "activity_power": 1.0,
+        "record_trace": true,
+        "discount_memory": true
+      }
+    },
+    "configs/score_fusion_steam.json": {
+      "epochs": 50,
+      "patience": 10,
+      "batch_size": 128,
+      "lr": 0.001,
+      "train_alpha": 0.2,
+      "alpha_grid": [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ],
+      "confidence_gate": true,
+      "num_interests": 8,
+      "promote": [
+        2.0,
+        3.5,
+        5.0
+      ],
+      "degrade_gap": 6.0,
+      "routing_temperature": 0.5,
+      "match_temperature": 0.2,
+      "candidate_chunk": 2048,
+      "grad_clip_norm": 1.0,
+      "lifecycle_version": "adaptive_v2",
+      "lifecycle_options": {
+        "activity_source": "raw",
+        "burst_cap": 5.0,
+        "burst_power": 1.5,
+        "burst_reset_gap": 2,
+        "activity_horizon": 8.0,
+        "evidence_horizon": 50.0,
+        "activity_scale": 3.0,
+        "activity_up": [
+          0.25,
+          0.4,
+          0.55
+        ],
+        "down_ratio": 0.5,
+        "recovery_ratio": 0.35,
+        "recovery_activity_ratio": 0.8,
+        "fresh_bursts": [
+          1,
+          1,
+          2
+        ],
+        "recovery_bursts": 1,
+        "min_dwell": 2,
+        "activity_power": 1.0,
+        "record_trace": true,
+        "discount_memory": true
+      }
+    },
+    "configs/score_fusion_yelp.json": {
+      "epochs": 50,
+      "patience": 10,
+      "batch_size": 128,
+      "lr": 0.001,
+      "train_alpha": 0.2,
+      "alpha_grid": [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ],
+      "confidence_gate": true,
+      "num_interests": 8,
+      "promote": [
+        3.0,
+        5.0,
+        8.0
+      ],
+      "degrade_gap": 8.0,
+      "routing_temperature": 0.5,
+      "match_temperature": 0.2,
+      "candidate_chunk": 2048,
+      "grad_clip_norm": 1.0,
+      "lifecycle_version": "adaptive_v2",
+      "lifecycle_options": {
+        "activity_source": "raw",
+        "burst_cap": 5.0,
+        "burst_power": 1.5,
+        "burst_reset_gap": 2,
+        "activity_horizon": 10.0,
+        "evidence_horizon": 60.0,
+        "activity_scale": 3.0,
+        "activity_up": [
+          0.25,
+          0.4,
+          0.55
+        ],
+        "down_ratio": 0.5,
+        "recovery_ratio": 0.35,
+        "recovery_activity_ratio": 0.8,
+        "fresh_bursts": [
+          1,
+          2,
+          2
+        ],
+        "recovery_bursts": 1,
+        "min_dwell": 2,
+        "activity_power": 1.0,
+        "record_trace": true,
+        "discount_memory": true
+      }
+    }
+  },
+  "initialization_status": "Untuned heuristic candidates, not validation-selected optima",
+  "continuous_learning": "Existing lifecycle nn.Parameters and surrogate gradients; no new objective",
+  "selection_precedence": [
+    "explicit CLI override",
+    "explicit complete JSON",
+    "dataset complete JSON"
+  ],
+  "supported_cli_overrides": [
+    "promote",
+    "degrade_gap",
+    "recovery_ratio"
+  ],
+  "integer_conditions_still_configured": [
+    "fresh_bursts",
+    "recovery_bursts",
+    "burst_reset_gap",
+    "min_dwell"
+  ],
+  "real_cli_checks": {
+    "ml-100k": {
+      "users": 943,
+      "items": 1682,
+      "train_examples": 97171,
+      "promote": [
+        4.0,
+        8.0,
+        12.0
+      ]
+    },
+    "amazon_beauty": {
+      "users": 22363,
+      "items": 12101,
+      "train_examples": 131413,
+      "promote": [
+        1.5,
+        2.5,
+        4.0
+      ]
+    },
+    "steam": {
+      "users": 281428,
+      "items": 13044,
+      "train_examples": 2644601,
+      "promote": [
+        2.0,
+        3.5,
+        5.0
+      ]
+    },
+    "yelp": {
+      "users": 100567,
+      "items": 59979,
+      "train_examples": 2504367,
+      "promote": [
+        3.0,
+        5.0,
+        8.0
+      ]
+    }
+  },
+  "actual_test_evaluated": false,
+  "formal_training_performed": false,
+  "backup": "D:\\CodexWorkSpace\\实验论文\\BaseFMRec_before_dataset_profiles_20261130.zip",
+  "report": "DATASET_LIFECYCLE_CONFIG.md"
+}

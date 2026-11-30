@@ -1,0 +1,14 @@
+{
+  "ml-100k": {
+    "events": 100000,
+    "every_original_user_item_time_event_exactly_equal": true,
+    "exported_csv_exactly_equal": true,
+    "original_fields_unchanged": true
+  },
+  "amazon_beauty": {
+    "events": 198502,
+    "every_original_user_item_time_event_exactly_equal": true,
+    "exported_csv_exactly_equal": true,
+    "original_fields_unchanged": true
+  }
+}
