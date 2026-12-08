@@ -1,22 +1,18 @@
 """Small deterministic regressions, not a real dataset training experiment."""
 
-import contextlib
-import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
 
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import server_score_fusion as train_score_fusion  # noqa: E402
 from fmrec import LayerNorm as InnerNorm  # noqa: E402
 from model import LayerNorm as OuterNorm  # noqa: E402
-from server_score_fusion import run_pipeline  # noqa: E402
 from server_train import (  # noqa: E402
     ROOT,
     build_model,
@@ -120,47 +116,6 @@ class NumericalUpdateTests(unittest.TestCase):
             self.assertIn("never resume", saved["record"]["note"])
             self.assertIn("weight", saved["gradients"])
             self.assertEqual(saved["record"]["details"]["batch"], 2)
-
-    def test_cpu_backend_reaches_head_and_records_native_model_mode(self):
-        cfg = json.loads((ROOT / "configs/server_native128.json").read_text())
-        cfg.update(
-            hidden_size=4,
-            max_len=3,
-            num_blocks=2,
-            last=1,
-            sample_N=2,
-            batch_size=2,
-            eval_batch_size=2,
-            epochs=1,
-            min_epochs=1,
-        )
-        head = json.loads(
-            (ROOT / "configs/score_fusion_server.json").read_text()
-        )
-        head.update(
-            epochs=1, batch_size=2, num_interests=2, alpha_grid=[0.0, 0.2]
-        )
-        data = dict(
-            smap={str(i): i for i in range(1, 33)},
-            train={1: [1, 2, 3], 2: [2, 3, 4]},
-            val={1: [4], 2: [5]},
-            test={1: [5], 2: [6]},
-        )
-        with (
-            tempfile.TemporaryDirectory() as folder,
-            contextlib.redirect_stdout(io.StringIO()),
-            patch.object(
-                train_score_fusion, "CPUAdam", wraps=train_score_fusion.CPUAdam
-            ) as factory,
-        ):
-            result = run_pipeline(
-                data, cfg, head, folder, [1], "cpu", backend="cpu", threads=1
-            )
-            self.assertTrue(result["completed"])
-            self.assertEqual(factory.call_count, 1)
-            saved = load_checkpoint(Path(folder) / "seed_1/baseline/best.pt")
-            self.assertEqual(saved["args"]["optimizer_backend"], "cpu")
-            self.assertEqual(saved["args"]["layer_norm_impl"], "native")
 
 
 if __name__ == "__main__":

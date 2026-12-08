@@ -1,8 +1,4 @@
-"""Unified entry: best (default), baseline, or legacy fusion on CPU.
-
-This entry does not search hyperparameters or use original held-out targets.
-Internal audit numbers remain exploratory, including historical reproductions.
-"""
+"""Fixed historical head-off recipe; no hyperparameter search."""
 
 import argparse
 import copy
@@ -11,36 +7,14 @@ import hashlib
 import json
 import math
 import pickle
-import runpy
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-PROJECT = Path(__file__).resolve().parent
-sys.path.insert(0, str(PROJECT / "src"))
-sys.path.insert(0, str(PROJECT / "tools"))
-
-# Route server commands before importing the CPU research driver.
-if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "server":
-    sys.argv.pop(1)
-    sys.argv[0] = str(PROJECT / "src/server_experiment.py")
-    runpy.run_path(sys.argv[0], run_name="__main__")
-    raise SystemExit(0)
-
-# Preserve legacy CUDA environment setup before importing torch modules.
-if (
-    __name__ == "__main__"
-    and len(sys.argv) > 1
-    and sys.argv[1] in ("baseline", "fusion")
-):
-    sys.argv[0] = str(PROJECT / "src/main.py")
-    runpy.run_path(sys.argv[0], run_name="__main__")
-    raise SystemExit(0)
-
-from full_sequence_data import load_full_dataset  # noqa: E402
-from nfgcl_fmrec import training_development_split  # noqa: E402
-from server_train import atomic_json, digest, validate_data  # noqa: E402
-from verify_window_seed import execute  # noqa: E402
+from full_sequence_data import load_full_dataset
+from server_train import atomic_json, digest, validate_data
+from src.data.splits import training_development_split
+from src.experiments.verification import execute
+from src.paths import PROJECT_ROOT as PROJECT
 
 
 def prepare(cli):
@@ -240,23 +214,3 @@ def run_best():
                 require_reference_gate=False,
             )
         )
-
-
-def main():
-    """Use best by default, or dispatch server and legacy commands."""
-    if len(sys.argv) > 1 and sys.argv[1] == "server":
-        sys.argv.pop(1)
-        sys.argv[0] = str(PROJECT / "src/server_experiment.py")
-        runpy.run_path(sys.argv[0], run_name="__main__")
-        return
-    if len(sys.argv) > 1 and sys.argv[1] in ("baseline", "fusion"):
-        sys.argv[0] = str(PROJECT / "src/main.py")
-        runpy.run_path(sys.argv[0], run_name="__main__")
-        return
-    if len(sys.argv) > 1 and sys.argv[1] == "best":
-        sys.argv.pop(1)
-    run_best()
-
-
-if __name__ == "__main__":
-    main()

@@ -1,7 +1,28 @@
 # 服务器运行：FMRec / NFGCL / 图残差 / 窗口重排
 
-唯一日常入口为工程根目录 `main.py`。服务器用 `main.py server ...`，
-不加子命令仍保留本机128用户历史方案。不要选 `src/main.py` 运行新方案。
+唯一日常入口为`src/experiments/main.py`。服务器用 `src/experiments/main.py server ...`，
+不加子命令仍运行本机128用户历史方案；基线入口src/main.py未修改。
+
+## 获取本次交付代码
+
+本次交付分支是Dev2_NFGCL，包含清理后的模块目录和完整服务器流程。
+首次获取：
+
+```powershell
+git clone --branch Dev2_NFGCL --single-branch https://github.com/minhaoliu19/BaseFMRec.git BaseFMRecCode
+Set-Location BaseFMRecCode
+```
+
+已有克隆且工作区无未提交改动时：
+
+```powershell
+git switch Dev2_NFGCL
+git pull --ff-only origin Dev2_NFGCL
+```
+
+服务器使用src/experiments/main.py的server模式。
+不加server会进入本机CPU裁剪复现；原src/main.py仅保留baseline用途，旧fusion生命周期已归档。
+新入口不支持旧入口的--cuda_safe；不要将旧命令的参数直接复制到新入口。
 
 ## Windows + RTX 4090 环境
 
@@ -19,7 +40,7 @@ py -3.10 -m venv .venv-server
 PyTorch安装命令依据官方历史版本页：
 https://pytorch.org/get-started/previous-versions/#v251 。
 对应CPU安装可将cu124换成cpu；项目本机仅执行CPU验证。
-Linux也可用Python3.10创建venv后运行相同pip/main.py命令。
+Linux也可用Python3.10创建venv后运行相同pip与新入口命令。
 
 ## 数据放置与核验
 
@@ -38,10 +59,26 @@ Git忽略规则不代表历史已跟踪的数据不在仓库中；克隆后先�
 缺失时传输已有文件，不重新生成编号。新恢复的时间数据不参与当前模型。
 Yelp真实物品0由受保护加载器在内存中加1，源文件不修改。
 
+## 服务器首次执行顺序
+
+完成环境安装后，先检查依赖，再跑当前服务器GPU上的微型完整流程：
+
+```powershell
+& .\.venv-server\Scripts\python.exe -m pip check
+& .\.venv-server\Scripts\python.exe -B src/experiments/main.py server --device cuda --smoke --output runs/server_cuda_smoke_01
+```
+
+这一步才实际验证服务器上的CUDA算子、反向传播和三个训练阶段。
+微型训练仅2epoch，不用命中率判断算法好坏。
+成功后使用下方全量命令和另一个新目录；不要在smoke目录改配置恢复全量训练。
+
+四份已处理dataset.pkl目前均属于仓库已跟踪文件，正常克隆应能取得；
+如果传输或精简副本没有这些文件，请补齐已有原文件，不能自行重建划分。
+
 ## 默认正式训练协议
 
 ```powershell
-& .\.venv-server\Scripts\python.exe -B main.py server --dataset ml-100k --device cuda --seeds 1997 1998 1999 --output runs/server_ml100k_01
+& .\.venv-server\Scripts\python.exe -B src/experiments/main.py server --dataset ml-100k --device cuda --seeds 1997 1998 1999 --output runs/server_ml100k_01
 ```
 
 默认所有用户、所有原训练交互、所有可训练前缀，无60分钟限制。
@@ -62,7 +99,7 @@ Beauty、Steam、Yelp分别修改 `--dataset` 为 `amazon_beauty`、`steam`、`y
 检查数据/协议，不启动模型训练：
 
 ```powershell
-& .\.venv-server\Scripts\python.exe -B main.py server --dataset ml-100k --device cuda --output runs/check_ml100k --check_only
+& .\.venv-server\Scripts\python.exe -B src/experiments/main.py server --dataset ml-100k --device cuda --output runs/check_ml100k --check_only
 ```
 
 check_only验证数据与参数，不证明当前机器GPU可训练。
@@ -71,7 +108,7 @@ check_only验证数据与参数，不证明当前机器GPU可训练。
 ## 本机快速检查与训练内审计
 
 ```powershell
-& .\.venv-server\Scripts\python.exe -B main.py server --device cpu --output runs/server_smoke --smoke
+& .\.venv-server\Scripts\python.exe -B src/experiments/main.py server --device cpu --output runs/server_smoke --smoke
 ```
 
 smoke默认8用户、最多20条原训练交互、16维、每阶段2epoch，强制使用
@@ -143,3 +180,27 @@ result.json分别报告参数量、日志时间，不能当作等参数/等算�
 
 CUDA运行关闭TF32和AMP，环境记录是否启用确定性算法；本入口不强制所有CUDA算子确定性。
 CPU连续/恢复参数一致性已经检查，CUDA位级一致性仍需在服务器实际核验。
+
+## 本次发布已完成的检查（2026-12-08）
+
+| 检查项 | 结果 |
+|---|---|
+| 原基线8文件 | 字节不变 |
+| Python3.10.11 / Torch2.5.1+cu124 / NumPy1.24.4 / SciPy1.10.1 / timm0.6.13 | 本机导入正常，pip check通过 |
+| CPU回归检查 | 64项通过 |
+| 含空格的新目录、不同工作目录启动 | 通过 |
+| CPU微型完整流程 | 5次完成，覆盖两种协议、多种子、16维和128维 |
+| 命令行分阶段暂停/恢复 | 基线、图、适配器各阶段暂停后完成；与连续运行117个状态张量、指标及Top20进出一致 |
+| 四数据集全量数据/参数预检查 | 全部通过；预检查不执行CUDA训练 |
+| RTX4090 / CUDA完整epoch与显存 | 本机未执行，需在目标服务器验证 |
+
+| 数据集 | 用户 | 全目录物品 | 训练前缀 |
+|---|---:|---:|---:|
+| ml-100k | 943 | 1682 | 97171 |
+| amazon_beauty | 22363 | 12101 | 131413 |
+| steam | 281428 | 13044 | 2644601 |
+| yelp | 100567 | 59979 | 2504367 |
+
+微型检查没有重评旧正式测试；也不能据此证明正式训练收敛或新方法稳定优于纯FMRec。
+训练产物中的Frozen_window是最终窗口重排分支，Frozen_fusion是其重排前融合对照，
+FMRec、NFGCL、GraphFMRec分别用于分析三个阶段的贡献。

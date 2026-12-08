@@ -1,9 +1,7 @@
 """Boundary regressions from source review. Synthetic CPU tensors only."""
 
-import copy
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -11,17 +9,11 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from score_fusion import (  # noqa: E402
-    AdaptiveLifecycle,
-    fuse_scores,
-    load_frozen_baseline,
-)
-from server_score_fusion import validate_fusion_config  # noqa: E402
 from server_train import (  # noqa: E402
     ROOT,
     build_model,
-    catalog_signature,
     model_args,
     update,
     validate_config,
@@ -52,24 +44,6 @@ class LogicReviewTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 validate_config(cfg)
 
-    def test_adaptive_rejects_nonfinite_direct_parameters(self):
-        for options in [
-            dict(burst_cap=float("nan")),
-            dict(burst_power=float("inf")),
-        ]:
-            with self.assertRaises(ValueError):
-                AdaptiveLifecycle(4, options=options)
-        with self.assertRaises(ValueError):
-            AdaptiveLifecycle(4, temperature=float("nan"))
-
-    def test_optional_version_and_options_work_consistently(self):
-        cfg = json.loads(
-            (ROOT / "configs/score_fusion_server.json").read_text()
-        )
-        cfg.pop("lifecycle_version")
-        cfg.pop("lifecycle_options")
-        validate_fusion_config(cfg)
-
     def test_linear_flow_derivatives_match_finite_differences(self):
         cfg = self.base()
         cfg.update(hidden_size=4, max_len=3, num_blocks=2, last=1)
@@ -89,30 +63,6 @@ class LogicReviewTests(unittest.TestCase):
             torch.testing.assert_close(
                 (f(t + delta) - f(t - delta)) / (2 * delta), derivative(t)
             )
-
-    def test_catalog_fingerprint_checks_identity_not_only_size(self):
-        cfg = self.base()
-        cfg.update(hidden_size=4, max_len=3, num_blocks=2, last=1)
-        data = dict(
-            smap={str(i): i for i in range(1, 33)},
-            train={1: [1, 2, 3]},
-            val={1: [4]},
-            test={1: [5]},
-        )
-        reordered = dict(data, smap=dict(reversed(list(data["smap"].items()))))
-        self.assertEqual(catalog_signature(data), catalog_signature(reordered))
-        bad = copy.deepcopy(data)
-        bad["smap"]["1"], bad["smap"]["2"] = 2, 1
-        args = model_args(cfg, data, "baseline", 1, "cpu")
-        model = build_model(args)
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "base.pt"
-            torch.save(
-                dict(args=vars(args), model_state_dict=model.state_dict()),
-                path,
-            )
-            with self.assertRaisesRegex(ValueError, "mapping"):
-                load_frozen_baseline(path, "cpu", bad, "ml-100k")
 
     def test_numpy_histories_preserve_concatenation_and_target_isolation(self):
         train = {1: np.array([1, 2, 3])}
@@ -145,11 +95,6 @@ class LogicReviewTests(unittest.TestCase):
                 optimizer.step()
         torch.testing.assert_close(a, torch.ones(1))
         torch.testing.assert_close(b, torch.ones(1))
-
-    def test_calibration_overflow_is_rejected(self):
-        x = torch.tensor([[0.0, 3.3e38, 3.3e38, 3.3e38]])
-        with self.assertRaises(FloatingPointError):
-            fuse_scores(x, torch.ones_like(x), 0.5)
 
     def test_bad_loss_component_is_named_before_backward_or_update(self):
         from types import SimpleNamespace

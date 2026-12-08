@@ -8,17 +8,17 @@ from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "tools"))
-from nfgcl_fmrec import window_rerank  # noqa: E402
-from server_nfgcl_fmrec import fm_scores, split_history  # noqa: E402
 from server_train import (  # noqa: E402
     build_model,
     eval_loader,
     model_args,
     seed_all,
 )
-from verify_window_seed import frozen_candidate  # noqa: E402
+from src.experiments.training import fm_scores, split_history  # noqa: E402
+from src.experiments.verification import frozen_candidate  # noqa: E402
+from src.interest.window import window_rerank  # noqa: E402
 
 
 class MarginWindowTests(unittest.TestCase):

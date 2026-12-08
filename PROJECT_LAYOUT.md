@@ -1,28 +1,18 @@
-# 当前交付结构
+# 清理范围及恢复位置
 
-主要入口为 根目录main.py，固定配方在 configs/best_window.json。
-调用链：main.prepare → verify_window_seed.execute →
-server_train.train_one / server_nfgcl_fmrec.train_graph / train_adapter →
-nfgcl_fmrec.calibrated_mix / window_probabilities / window_rerank。
+当前新增实验入口为src/experiments/main.py，只保留best/server模式。原src/main.py及另外7个基线文件逐字节不变。
+原基线入口的baseline模式继续可用；旧fusion生命周期模式已移出，原文件的帮助文本因基线保护没有修改。
 
-原8个受保护基线、7份配置、所有原数据保留。
-score_fusion.py和server_score_fusion.py是受保护main.py旧fusion分支的直接依赖，
-保留以免旧入口失效；它们不会被新入口调用。
-运行核心中旧算法开关保留兼容，默认固定入口不会启用失败扩展。
+清理前完整源码、测试、配置、根目录文档备份：
+D:\CodexWorkSpace\实验论文\BaseFMRec_cleanup_20261208_170045\before_cleanup.zip
 
-清理的开发搜索文件：tools/run_semantic_window.py、
-tools/calibrate_window_weight.py、tests/test_head_guard.py、
-tests/test_window_weight_calibration.py。其完整原文件与README在工程外zip备份。
-保留的test_margin_window/test_nfgcl_window等仍检查重排和冻结行为。
+逐文件删除原因和SHA256：
+D:\CodexWorkSpace\实验论文\BaseFMRec_cleanup_20261208_170045\removed_manifest.json
 
-本次备份：
-D:\CodexWorkSpace\实验论文\BaseFMRec_best_release_20261208_144918
+src/experiments/cropped.py中5个共用函数提取至training.py，函数AST保持一致；
+图、适配器、融合、窗口模型与训练/排序公式未改变。旧搜索调度不再留在工程中。
+实际服务器/本机依赖文件职责见README.md。
 
-before_cleanup.zip为清理前源码和配置，archived保存移出文件；
-protected_manifest.json和deployment.json记录逐文件保护校验与部署。
-旧数据、runs、环境、IDE和Git未移走，不复制进源码备份。
-
-原tools/run_best_window.py已合并到根目录main.py并归档移出，没有保留第二份启动实现。
-
-服务器统一调用根main.py server；src/server_experiment.py提供全用户、CUDA、
-分批全目录评估、多种子和恢复，细节见SERVER_RUN.md。
+备份不含原始数据、runs和解释器，因为这些目录没有删除或移动。
+恢复旧流程时请将备份解压到独立目录，不覆盖当前工程或原结果。
+新旧源码签名不同；当前代码启动实验使用新输出目录。

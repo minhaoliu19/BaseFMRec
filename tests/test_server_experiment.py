@@ -15,24 +15,25 @@ from unittest.mock import patch
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
-from nfgcl_fmrec import (  # noqa: E402
-    NFGCL,
-    cluster_categories,
-    normalized_graph,
-)
-from server_experiment import (  # noqa: E402
+from server_train import build_model, load_checkpoint, model_args  # noqa: E402
+from src.evaluation.ranking import metric  # noqa: E402
+from src.evaluation.streaming import (  # noqa: E402
     MetricSums,
-    OutputLock,
-    build_plan,
     evaluate_family,
     graph_metrics,
-    load_data,
     model_score_batches,
+)
+from src.experiments.server import (  # noqa: E402
+    OutputLock,
+    build_plan,
+    load_data,
     run,
 )
-from server_nfgcl_fmrec import fm_scores, metric  # noqa: E402
-from server_train import build_model, load_checkpoint, model_args  # noqa: E402
+from src.experiments.training import fm_scores  # noqa: E402
+from src.graph.nfgcl import NFGCL, normalized_graph  # noqa: E402
+from src.interest.categories import cluster_categories  # noqa: E402
 
 
 class ServerExperimentTests(unittest.TestCase):
@@ -245,7 +246,9 @@ class ServerExperimentTests(unittest.TestCase):
         )
         interrupted.resume = True
         interrupted.stop_after_epochs = None
-        with patch("server_experiment.train_one", side_effect=AssertionError):
+        with patch(
+            "src.experiments.server.train_one", side_effect=AssertionError
+        ):
             with contextlib.redirect_stdout(io.StringIO()):
                 completed_again = run(interrupted)
         self.assertTrue(completed_again["completed"])

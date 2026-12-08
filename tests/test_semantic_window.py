@@ -8,12 +8,11 @@ from pathlib import Path
 
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from nfgcl_fmrec import (  # noqa: E402
-    movie_genre_categories,
-    training_development_split,
-    window_probabilities,
-)
+from src.data.splits import training_development_split  # noqa: E402
+from src.interest.categories import movie_genre_categories  # noqa: E402
+from src.interest.window import window_probabilities  # noqa: E402
 
 
 class SemanticWindowTests(unittest.TestCase):

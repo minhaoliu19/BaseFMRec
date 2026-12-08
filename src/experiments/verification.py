@@ -12,27 +12,8 @@ from types import SimpleNamespace
 
 import torch
 
-PROJECT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT / "src"))
+PROJECT = Path(__file__).resolve().parents[2]
 from full_sequence_data import load_full_dataset  # noqa: E402
-from nfgcl_fmrec import (  # noqa: E402
-    calibrated_mix,
-    cluster_categories,
-    protect_fm_head,
-    shuffle_observed_categories,
-    window_confidence,
-    window_probabilities,
-    window_rerank,
-    window_residual,
-)
-from server_nfgcl_fmrec import (  # noqa: E402
-    fm_scores,
-    metric,
-    rank_changes,
-    split_history,
-    train_adapter,
-    train_graph,
-)
 from server_train import (  # noqa: E402
     atomic_json,
     atomic_save,
@@ -42,6 +23,25 @@ from server_train import (  # noqa: E402
     model_args,
     train_one,
     validate_data,
+)
+from src.evaluation.ranking import metric, rank_changes  # noqa: E402
+from src.experiments.training import (  # noqa: E402
+    fm_scores,
+    split_history,
+    train_adapter,
+    train_graph,
+)
+from src.fusion.scoring import calibrated_mix  # noqa: E402
+from src.interest.categories import (  # noqa: E402
+    cluster_categories,
+    shuffle_observed_categories,
+)
+from src.interest.window import (  # noqa: E402
+    protect_fm_head,
+    window_confidence,
+    window_probabilities,
+    window_rerank,
+    window_residual,
 )
 
 
@@ -325,7 +325,7 @@ def execute(cli):
         "original_test_used": False,
         "runtime_sha256": {
             str(p.relative_to(PROJECT)): digest(p)
-            for p in [Path(__file__), *sorted((PROJECT / "src").glob("*.py"))]
+            for p in [Path(__file__), *sorted((PROJECT / "src").rglob("*.py"))]
         },
     }
     if require_reference:

@@ -1,12 +1,7 @@
 """Regressions for graph math, frozen flow adapters and causal reranking."""
 
-import contextlib
-import hashlib
-import io
 import json
-import pickle
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -14,29 +9,29 @@ from unittest.mock import patch
 import torch
 from torch.nn import functional as F
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from nfgcl_fmrec import (  # noqa: E402
+from server_train import ROOT, build_model, model_args, seed_all  # noqa: E402
+from src.adapter.graph_fmrec import GraphFMRec  # noqa: E402
+from src.evaluation.ranking import metric  # noqa: E402
+from src.fusion.scoring import calibrated_mix  # noqa: E402
+from src.graph.nfgcl import (  # noqa: E402
     NFGCL,
-    GraphFMRec,
     PositiveAwareNFGCL,
-    calibrated_mix,
-    cluster_categories,
     normalized_graph,
-    shuffle_observed_categories,
     uicc,
     uniformity,
+)
+from src.interest.categories import (  # noqa: E402
+    cluster_categories,
+    shuffle_observed_categories,
+)
+from src.interest.window import (  # noqa: E402
     window_confidence,
     window_probabilities,
     window_rerank,
     window_residual,
 )
-from server_nfgcl_fmrec import (  # noqa: E402
-    crop_data,
-    main,
-    metric,
-    split_history,
-)
-from server_train import ROOT, build_model, model_args, seed_all  # noqa: E402
 
 
 class GraphWindowTests(unittest.TestCase):
@@ -290,25 +285,6 @@ class GraphWindowTests(unittest.TestCase):
         )
         self.assertTrue(torch.equal(mask, expected))
 
-    def test_crop_preserves_original_catalog_and_holdouts(self):
-        data = {
-            "smap": {i: i for i in range(1, 25)},
-            "train": {u: list(range(1, 12)) for u in range(5)},
-            "val": {u: [12] for u in range(5)},
-            "test": {u: [13] for u in range(5)},
-        }
-        original = list(data["train"][0])
-        cropped = crop_data(data, 3, 4, 8)
-        self.assertEqual(len(cropped["train"]), 3)
-        self.assertEqual(cropped["smap"], data["smap"])
-        self.assertEqual(data["train"][0], original)
-        for user in cropped["train"]:
-            self.assertEqual(cropped["train"][user], [8, 9, 10, 11])
-            self.assertEqual(cropped["test"][user], [13])
-        histories, labels = split_history(cropped, "test")
-        self.assertTrue(all(h[-1] == 12 and 13 not in h for h in histories))
-        self.assertTrue((labels == 13).all())
-
     def test_adapter_zero_gate_matches_baseline_and_gradients_are_scoped(self):
         data = {
             "smap": {i: i for i in range(1, 25)},
@@ -400,89 +376,6 @@ class GraphWindowTests(unittest.TestCase):
         vectors[5] = 999
         _, second = cluster_categories(vectors, counts, 2)
         self.assertTrue(torch.equal(first, second))
-
-    def test_frozen_pipeline_opens_test_once_without_retraining(self):
-        data = {
-            "smap": {i: i for i in range(1, 25)},
-            "train": {u: list(range(1, 12)) for u in range(4)},
-            "val": {u: [12] for u in range(4)},
-            "test": {u: [13] for u in range(4)},
-        }
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            folder = root / "data" / "ml-100k"
-            folder.mkdir(parents=True)
-            with (folder / "dataset.pkl").open("wb") as stream:
-                pickle.dump(data, stream)
-            output = root / "run"
-            command = [
-                "pilot",
-                "--data_dir",
-                str(root / "data"),
-                "--output",
-                str(output),
-                "--users",
-                "4",
-                "--max_train",
-                "8",
-                "--dimension",
-                "8",
-                "--smoke",
-                "--epochs",
-                "2",
-                "--graph_epochs",
-                "2",
-                "--hybrid_epochs",
-                "2",
-                "--categories",
-                "2",
-                "--pool",
-                "20",
-                "--budget_minutes",
-                "1",
-                "--threads",
-                "1",
-            ]
-            with (
-                patch.object(sys, "argv", command),
-                contextlib.redirect_stdout(io.StringIO()),
-            ):
-                main()
-            self.assertFalse((output / "test_result.json").exists())
-            before = {
-                stage: hashlib.sha256(
-                    (output / stage / "latest.pt").read_bytes()
-                ).hexdigest()
-                for stage in ("baseline", "nfgcl", "graph_fm")
-            }
-            with (
-                patch.object(sys, "argv", command + ["--evaluate_test"]),
-                contextlib.redirect_stdout(io.StringIO()),
-            ):
-                main()
-            report = json.loads((output / "test_result.json").read_text())
-            self.assertTrue(report["selection_frozen"])
-            for stage, expected in before.items():
-                self.assertEqual(
-                    hashlib.sha256(
-                        (output / stage / "latest.pt").read_bytes()
-                    ).hexdigest(),
-                    expected,
-                )
-            test_hash = hashlib.sha256(
-                (output / "test_scores.pt").read_bytes()
-            ).hexdigest()
-            with (
-                patch.object(sys, "argv", command + ["--evaluate_test"]),
-                contextlib.redirect_stdout(io.StringIO()),
-            ):
-                main()
-            self.assertEqual(
-                hashlib.sha256(
-                    (output / "test_scores.pt").read_bytes()
-                ).hexdigest(),
-                test_hash,
-            )
 
 
 if __name__ == "__main__":

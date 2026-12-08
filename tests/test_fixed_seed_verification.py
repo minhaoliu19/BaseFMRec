@@ -15,15 +15,19 @@ from unittest.mock import patch
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "tools"))
-from nfgcl_fmrec import window_probabilities, window_rerank  # noqa: E402
-from server_nfgcl_fmrec import crop_data  # noqa: E402
-from server_nfgcl_fmrec import metric  # noqa: E402
-from verify_window_seed import audit_gate_summary  # noqa: E402
-from verify_window_seed import development_gate  # noqa: E402
-from verify_window_seed import execute  # noqa: E402
-from verify_window_seed import frozen_candidate  # noqa: E402
+from src.evaluation.ranking import metric  # noqa: E402
+from src.experiments.verification import (  # noqa: E402
+    audit_gate_summary,
+    development_gate,
+    execute,
+    frozen_candidate,
+)
+from src.interest.window import (  # noqa: E402
+    window_probabilities,
+    window_rerank,
+)
 
 
 class FixedSeedTests(unittest.TestCase):
@@ -145,7 +149,7 @@ class FixedSeedTests(unittest.TestCase):
             },
         }
         with patch(
-            "verify_window_seed.window_confidence",
+            "src.experiments.verification.window_confidence",
             return_value=torch.zeros(1),
         ) as confidence:
             _, candidate = frozen_candidate(
@@ -193,18 +197,6 @@ class FixedSeedTests(unittest.TestCase):
         del metrics["Frozen_reference_window"]
         with self.assertRaisesRegex(ValueError, "frozen reference"):
             development_gate(metrics, True)
-
-    def test_all_selected_users_and_holdouts_survive_seed_change(self):
-        data = {
-            "smap": {i: i for i in range(1, 25)},
-            "train": {u: [1, 2, 3, 4] for u in (8, 101, 943)},
-            "val": {u: [5] for u in (8, 101, 943)},
-            "test": {u: [6] for u in (8, 101, 943)},
-        }
-        first = crop_data(data, 3, 80, 1997)
-        second = crop_data(data, 3, 80, 1998)
-        self.assertEqual(first, second)
-        self.assertEqual(first, data)
 
     def test_frozen_weights_ignore_stored_metric_metadata(self):
         fm = -torch.arange(25).float().unsqueeze(0)
@@ -394,7 +386,9 @@ class FixedSeedTests(unittest.TestCase):
                 require_reference_gate=additional,
             )
             with (
-                patch("verify_window_seed.better", return_value=True),
+                patch(
+                    "src.experiments.verification.better", return_value=True
+                ),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
                 execute(args)
