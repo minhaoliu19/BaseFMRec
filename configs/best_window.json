@@ -1,0 +1,75 @@
+{
+  "name": "historical_best_mean_head_off",
+  "evidence_role": "retrospective internal-audit ablation; not an independent test winner",
+  "historical_source": "D:\\CodexWorkSpace\\实验论文\\nfgcl_window_20261203\\iterations\\005_head_guard_20261204\\run",
+  "original_source_sha256": "318f45805a49e111457957adaaa69a68c09d4a89540ab121252127a0adc9af4a",
+  "crop": {
+    "users": 128,
+    "max_train": 80,
+    "holdout_offset": 4,
+    "selection_seed": 1997
+  },
+  "fm_config": {
+    "hidden_size": 128,
+    "max_len": 50,
+    "batch_size": 256,
+    "eval_batch_size": 256,
+    "lr": 0.001,
+    "epochs": 120,
+    "min_epochs": 20,
+    "patience": 15,
+    "decay_step": 100,
+    "gamma": 0.1,
+    "grad_clip_value": 0.0,
+    "num_blocks": 4,
+    "last": 2,
+    "dropout": 0.1,
+    "emb_dropout": 0.3,
+    "sample_N": 30,
+    "Loss_Alpha": 0.2,
+    "Loss_Beta": 0.4,
+    "lambda_uncertainty": 0.001,
+    "eps": 0.001,
+    "eps_reverse": 0.001,
+    "sampling_method": "mode",
+    "s_modsamp": 1.0,
+    "m_logNorm": 1.0,
+    "s_logNorm": 0.6,
+    "mask_ratio": 1.0,
+    "weight_decay": 0.0,
+    "layer_norm_impl": "native"
+  },
+  "graph_args": {
+    "dataset": "ml-100k",
+    "dimension": 128,
+    "epochs": 120,
+    "graph_epochs": 200,
+    "hybrid_epochs": 40,
+    "batch_size": 256,
+    "graph_lr": 0.001,
+    "adapter_lr": 0.001,
+    "graph_eps": 0.1,
+    "off_rate": 0.01,
+    "uniformity": 0.1,
+    "categories": 8,
+    "windows": [
+      10,
+      20,
+      50
+    ],
+    "pool": 100,
+    "positive_aware": true
+  },
+  "selection": {
+    "fusion_family": "GraphFMRec_NFGCL_fusion",
+    "fm_graph_weight": 0.05,
+    "enhanced_graph_weight": 0.05,
+    "window": {
+      "window": 10,
+      "weight": 0.75,
+      "signal": "probability",
+      "preserve_margins": true,
+      "protected_head": 0
+    }
+  }
+}

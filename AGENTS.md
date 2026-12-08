@@ -24,3 +24,6 @@ Black 和 isort 配置位于 `pyproject.toml`，PyCodeStyle 配置位于 `setup.
 格式修改必须保留模型参数名、检查点字段、命令行接口及训练数值逻辑。
 不要为风格重命名已有模型接口或改变训练配置。运行现有 CPU 回归测试核对功能。
 本机 GPU 排查已由用户暂停；正式全量实验在 RTX 4090 服务器执行。
+
+服务器新增模块src/server_experiment.py和根main.py纳入新增代码风格范围；
+受保护的src/main.py及其余7个基线文件继续禁止修改。

@@ -1,0 +1,33 @@
+{
+  "fm_config": "server_native128.json",
+  "graph": {
+    "epochs": 200,
+    "batch_size": 512,
+    "lr": 0.001,
+    "eps": 0.1,
+    "off_rate": 0.01,
+    "uniformity": 0.1,
+    "categories": 8,
+    "positive_aware": true
+  },
+  "adapter": {
+    "epochs": 40,
+    "lr": 0.001
+  },
+  "selection": {
+    "fusion_family": "GraphFMRec_NFGCL_fusion",
+    "fm_graph_weight": 0.05,
+    "enhanced_graph_weight": 0.05,
+    "window": {
+      "window": 10,
+      "weight": 0.75,
+      "signal": "probability",
+      "preserve_margins": true,
+      "protected_head": 0
+    }
+  },
+  "evaluation": {
+    "batch_size": 64,
+    "candidate_pool": 100
+  }
+}

@@ -37,7 +37,7 @@ PyCodeStyle 显式排除 `E203`、`W503`、`W504`：分别处理切片空格兼�
 本次格式化 12 个 Python 文件：
 
 - `src/score_fusion.py`、`src/server_score_fusion.py`。
-- `tools/predict_score_fusion.py`、`tools/inspect_adaptive_lifecycle.py`。
+- 当时的 `tools/predict_score_fusion.py` 与生命周期状态导出工具；后者已在本次清理中归档。
 - `tests` 目录已有的 8 个 `test_*.py` 文件。
 
 六个过长的测试方法名缩短为描述性名称，测试数量和断言保持不变，

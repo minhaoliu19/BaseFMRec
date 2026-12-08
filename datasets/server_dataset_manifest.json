@@ -1,0 +1,18 @@
+{
+  "data/ml-100k/dataset.pkl": {
+    "sha256": "318f45805a49e111457957adaaa69a68c09d4a89540ab121252127a0adc9af4a",
+    "bytes": 287730
+  },
+  "data/amazon_beauty/dataset.pkl": {
+    "sha256": "1d5ba224ff02584bcde37d3dd9fd3191d440829e7fcb7fe42dcfd313dd2144cb",
+    "bytes": 1217889
+  },
+  "data/steam/dataset.pkl": {
+    "sha256": "97ad5bb0cc7d730395e58197e90b68076786062b59cd7f44840269ff0e608ec6",
+    "bytes": 19420518
+  },
+  "data/yelp/dataset.pkl": {
+    "sha256": "cd6b5d70f712efa434042da26dd3289f5d2925d46a1043e814145ccd1d183a98",
+    "bytes": 12835325
+  }
+}
